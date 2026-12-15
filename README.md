@@ -8,7 +8,7 @@ um die Konfigurationsdateien vor fremden einblicken zu schützen. Die Passwörte
 für die Registrierung eines IOT werden dort verschlüsselt abgelegt. Achten Sie darauf,
 alle Dateien mit chmod 755 abzulegen. Durch Registrierung des ersten IOT werden die
 Konfigurationsdateien automatisch angelegt. Das IOT selbst muss dann auf:
-https://ecowitt.zewn.org/post.php zeigen. Porst 80 unt Intervall 60 Sekunden.
+https://ecowitt.zewn.org/post.php zeigen. Port 80 und Intervall 60 Sekunden.
 Ein IOT sendet dann an die post.php und diese übernimtm die Aufgabe, die Wetterdaten
 entsprechend der persönlichen Konfiguration dann abzuarbeiten und weiter zu verteilen.
 
