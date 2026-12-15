@@ -8,7 +8,9 @@
 <a name="english"></a>
 ## 🇬🇧 English
 
-**Ecowitt Gateway in Live Operation:** [https://ecowitt.zewn.org](https://ecowitt.zewn.org)
+* **Ecowitt Gateway in Live Operation:** [https://ecowitt.zewn.org](https://ecowitt.zewn.org)
+* **Main Website:** [https://www.zewn.org](https://www.zewn.org)
+* **Admin Support:** [support@zewn.org](mailto:support@zewn.org)
 
 ### Overview
 The gateway was built so that multiple IoT devices can register themselves without requiring significant external administrative effort. All forwarding targets can be created independently by the user. Even the free custom port can be configured multiple times, allowing new weather portals to be added without much effort. However, the prerequisite is that the target portal can receive either the **Ecowitt protocol** or the **Weather Underground (Wunderground) protocol**.
@@ -43,7 +45,9 @@ An IoT device sends its telemetry data to `post.php`, which immediately takes ov
 <a name="deutsch"></a>
 ## 🇩🇪 Deutsch
 
-**Ecowitt-Gateway im Livebetrieb:** [https://ecowitt.zewn.org](https://ecowitt.zewn.org)
+* **Ecowitt-Gateway im Livebetrieb:** [https://ecowitt.zewn.org](https://ecowitt.zewn.org)
+* **Hauptseite:** [https://www.zewn.org](https://www.zewn.org)
+* **Admin-Support:** [support@zewn.org](mailto:support@zewn.org)
 
 ### Überblick
 Das Gateway wurde so gebaut, dass sich mehrere IoT-Geräte selbst registrieren können, ohne großen Administrationsaufwand von außen zu verursachen. Alle Weiterleitungsziele können vom Nutzer selbst angelegt werden. Auch der freie Custom-Port kann mehrfach angelegt werden, sodass neue Wetterportale ohne großen Aufwand hinzugefügt werden können. Voraussetzung ist hier allerdings, dass entweder das **Ecowitt-Protokoll** oder das **Wunderground-Protokoll** empfangen werden kann.
@@ -78,7 +82,9 @@ Ein IoT-Gerät sendet seine Wetterdaten an die `post.php`. Diese übernimmt dire
 <a name="русский"></a>
 ## 🇷🇺 Русский
 
-**Шлюз Ecowitt в рабочем режиме (Live):** [https://ecowitt.zewn.org](https://ecowitt.zewn.org)
+* **Шлюз Ecowitt в рабочем режиме (Live):** [https://ecowitt.zewn.org](https://ecowitt.zewn.org)
+* **Главный сайт:** [https://www.zewn.org](https://www.zewn.org)
+* **Поддержка администратора:** [support@zewn.org](mailto:support@zewn.org)
 
 ### Обзор
 Шлюз разработан таким образом, чтобы несколько IoT-устройств могли регистрироваться самостоятельно без значительных усилий по внешнему администрированию. Все целевые сервисы для пересылки данных могут создаваться пользователями самостоятельно. Свободный пользовательский порт (Custom Port) также можно настраивать многократно, что позволяет без труда добавлять новые метеорологические порталы. Единственным условием является поддержка принимающей стороной протокола **Ecowitt** или протокола **Wunderground**.
@@ -113,7 +119,9 @@ IoT-устройство отправляет метеоданные на скр
 <a name="中文"></a>
 ## 🇨🇳 中文
 
-**Ecowitt 网关在线运行演示：** [https://ecowitt.zewn.org](https://ecowitt.zewn.org)
+* **Ecowitt 网关在线运行演示：** [https://ecowitt.zewn.org](https://ecowitt.zewn.org)
+* **官方网站：** [https://www.zewn.org](https://www.zewn.org)
+* **管理员支持邮箱：** [support@zewn.org](mailto:support@zewn.org)
 
 ### 概述
 本网关的设计初衷是让多个物联网（IoT）设备能够自行注册，无需繁琐的外部管理操作。所有转发目标均可由用户自主创建。即使是免费的自定义端口（Custom Port）也可以多次配置，从而轻松接入新的气象平台。前提条件是目标平台必须支持接收 **Ecowitt 协议** 或 **Wunderground 协议**。
@@ -148,7 +156,9 @@ IoT-устройство отправляет метеоданные на скр
 <a name="français"></a>
 ## 🇫🇷 Français
 
-**Passerelle Ecowitt en fonctionnement réel (Live) :** [https://ecowitt.zewn.org](https://ecowitt.zewn.org)
+* **Passerelle Ecowitt en fonctionnement réel (Live) :** [https://ecowitt.zewn.org](https://ecowitt.zewn.org)
+* **Site principal :** [https://www.zewn.org](https://www.zewn.org)
+* **Support administrateur :** [support@zewn.org](mailto:support@zewn.org)
 
 ### Présentation
 La passerelle a été conçue pour permettre à plusieurs appareils IoT de s'enregistrer eux-mêmes sans nécessiter d'efforts d'administration externe importants. Toutes les destinations de transfert peuvent être créées de manière autonome. Même le port personnalisé libre (Custom Port) peut être configuré plusieurs fois, ce qui permet d'ajouter facilement de nouveaux portails météo. La seule condition requise est que le portail cible puisse recevoir soit le **protocole Ecowitt**, soit le **protocole Wunderground**.
