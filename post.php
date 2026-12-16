@@ -173,32 +173,64 @@ foreach ($forward_servers as $server) {
         curl_setopt($ch, CURLOPT_USERAGENT, 'GW1100A ZEWN ecowitt.zewn.org');
     }
 
-    elseif ($type === 'cwop') {
-        $pressureRaw = isset($daten['baromrelin']) && $daten['baromrelin'] !== '' ? (float)$daten['baromrelin'] * 33.8639 : 0;
-        $pressureFinal = round($pressureRaw, 1);
-
+   elseif ($type === 'cwop') {
         $payload = [
-            "id"             => (string)($server['call'] ?? ''),
-            "lat"            => (float)($server['lat'] ?? 0),
-            "long"           => (float)($server['lon'] ?? 0),
-            "time"           => (int)(time() * 1000),
-            "tempf"          => isset($daten['tempf']) && $daten['tempf'] !== '' ? (float)$daten['tempf'] : 0,
-            "windspeedmph"   => isset($daten['windspeedmph']) && $daten['windspeedmph'] !== '' ? (float)$daten['windspeedmph'] : 0,
-            "windgustmph"    => isset($daten['windgustmph']) && $daten['windgustmph'] !== '' ? (float)$daten['windgustmph'] : 0,
-            "winddir"        => isset($daten['winddir']) && $daten['winddir'] !== '' ? (int)$daten['winddir'] : 0,
-            "pressure"       => $pressureFinal,
-            "humidity"       => isset($daten['humidity']) && $daten['humidity'] !== '' ? (int)$daten['humidity'] : 0,
-            "solarradiation" => isset($daten['solarradiation']) && $daten['solarradiation'] !== '' ? (int)$daten['solarradiation'] : 0,
-            "rainin"         => isset($daten['hourlyrainin']) && $daten['hourlyrainin'] !== '' ? (float)$daten['hourlyrainin'] : 0,
-            "dailyrainin"    => isset($daten['dailyrainin']) && $daten['dailyrainin'] !== '' ? (float)$daten['dailyrainin'] : 0,
-            "last24hrrainin" => isset($daten['last24hrainin']) && $daten['last24hrainin'] !== '' ? (float)$daten['last24hrainin'] : 0
+            "id"   => (string)($server['call'] ?? ''),
+            "lat"  => (float)($server['lat'] ?? 0),
+            "long" => (float)($server['lon'] ?? 0),
+            "time" => (int)(time() * 1000),
         ];
 
+        if (isset($daten['tempf']) && $daten['tempf'] !== '' && is_numeric($daten['tempf'])) {
+            $payload["tempf"] = (float)$daten['tempf'];
+        }
+        if (isset($daten['windspeedmph']) && $daten['windspeedmph'] !== '' && is_numeric($daten['windspeedmph'])) {
+            $payload["windspeedmph"] = (float)$daten['windspeedmph'];
+        }
+        if (isset($daten['windgustmph']) && $daten['windgustmph'] !== '' && is_numeric($daten['windgustmph'])) {
+            $payload["windgustmph"] = (float)$daten['windgustmph'];
+        }
+        if (isset($daten['winddir']) && $daten['winddir'] !== '' && is_numeric($daten['winddir'])) {
+            $payload["winddir"] = (int)round((float)$daten['winddir']);
+        }
+
+        $baromSrc = null;
+        if (isset($daten['baromrelin']) && $daten['baromrelin'] !== '' && is_numeric($daten['baromrelin'])) {
+            $baromSrc = (float)$daten['baromrelin'];
+        } elseif (isset($daten['baromabsin']) && $daten['baromabsin'] !== '' && is_numeric($daten['baromabsin'])) {
+            $baromSrc = (float)$daten['baromabsin'];
+        }
+        if ($baromSrc !== null) {
+            $payload["pressure"] = round($baromSrc * 33.8639, 1);
+        }
+
+        if (isset($daten['humidity']) && $daten['humidity'] !== '' && is_numeric($daten['humidity'])) {
+            $payload["humidity"] = (int)round((float)$daten['humidity']);
+        }
+        if (isset($daten['solarradiation']) && $daten['solarradiation'] !== '' && is_numeric($daten['solarradiation'])) {
+            $payload["solarradiation"] = (int)round((float)$daten['solarradiation']);
+        }
+        if (isset($daten['hourlyrainin']) && $daten['hourlyrainin'] !== '' && is_numeric($daten['hourlyrainin'])) {
+            $payload["rainin"] = (float)$daten['hourlyrainin'];
+        }
+        if (isset($daten['dailyrainin']) && $daten['dailyrainin'] !== '' && is_numeric($daten['dailyrainin'])) {
+            $payload["dailyrainin"] = (float)$daten['dailyrainin'];
+        }
+        if (isset($daten['last24hrrainin']) && $daten['last24hrrainin'] !== '' && is_numeric($daten['last24hrrainin'])) {
+            $payload["last24hrrainin"] = (float)$daten['last24hrrainin'];
+        }
+
         $jsonString = json_encode($payload);
-        curl_setopt($ch, CURLOPT_URL, $server['url']);
+        $cwopUrl = (string)($server['url'] ?? 'https://send.cwop.rest/');
+
+        curl_setopt($ch, CURLOPT_URL, $cwopUrl);
         curl_setopt($ch, CURLOPT_POST, true);
         curl_setopt($ch, CURLOPT_POSTFIELDS, $jsonString);
-        curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json', 'Content-Length: ' . strlen($jsonString)]);
+        curl_setopt($ch, CURLOPT_HTTPHEADER, [
+            'Content-Type: application/json',
+            'Content-Length: ' . strlen($jsonString)
+        ]);
+        curl_setopt($ch, CURLOPT_USERAGENT, 'GW1100A ZEWN ecowitt.zewn.org');
     }
 
    elseif ($type === 'meteo-services') {
