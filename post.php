@@ -202,50 +202,95 @@ foreach ($forward_servers as $server) {
     }
 
     elseif ($type === 'meteo-services') {
-        $getVal = function($key, $default = 0.0) use ($daten) {
-            return isset($daten[$key]) && $daten[$key] !== '' ? (float)$daten[$key] : $default;
-        };
-
-        $tempf          = $getVal('tempf', 32.0);
-        $humidity       = $getVal('humidity', 0.0);
-        $baromrelin     = $getVal('baromrelin', 29.92);
-        $windspeedmph   = $getVal('windspeedmph', 0.0);
-        $windgustmph    = $getVal('windgustmph', 0.0);
-        $winddir        = isset($daten['winddir']) && $daten['winddir'] !== '' ? (int)round((float)$daten['winddir']) : 0;
-        $solarradiation = $getVal('solarradiation', 0.0);
-        $uv             = isset($daten['uv']) && $daten['uv'] !== '' ? (int)round((float)$daten['uv']) : 0;
-        $rainratein     = $getVal('rainratein', 0.0);
-        $dailyrainin    = $getVal('dailyrainin', 0.0);
-        $hourlyrainin   = $getVal('hourlyrainin', 0.0);
-        $vpd            = $getVal('vpd', 0.0);
-        $dateutcStr     = isset($daten['dateutc']) ? (string)$daten['dateutc'] : '';
-
-        $tempC       = round(($tempf - 32) * 5 / 9, 1);
-        $windspeed   = round($windspeedmph * 0.44704, 1);
-        $windgust    = round($windgustmph * 0.44704, 1);
-        $press       = round($baromrelin * 33.8639, 2);
-        $rainrate_mm = round($rainratein * 25.4, 2);
-        $raind_mm    = round($dailyrainin * 25.4, 2);
-        $rainh_mm    = round($hourlyrainin * 25.4, 2);
-
-        $rhFactor = $humidity <= 0 ? 0.01 : ($humidity > 100 ? 100 : $humidity);
-        $gamma = log($rhFactor / 100.0) + (17.62 * $tempC) / (243.12 + $tempC);
-        $dewpoint = round((243.12 * $gamma) / (17.62 - $gamma), 1);
-        $cloudbase = max(0, round(($tempC - $dewpoint) * 125));
-
-        $appTemp = ($windspeed < 0.1) ? $tempC : round(13.12 + 0.6215 * $tempC - 11.37 * pow($windspeed, 0.16) + 0.3965 * $tempC * pow($windspeed, 0.16), 1);
-        $e = 6.11 * exp(5417.7530 * ((1 / 273.16) - (1 / ($dewpoint + 273.15))));
-        $humidex = round($tempC + 0.5555 * ($e - 10.0), 1);
-
-        $soilmoisture2 = $getVal('soilmoisture2', 0.0);
-        $soilmoisture_cb = max(0.0, min(200.0, round(10000 * exp(-0.2 * $soilmoisture2), 1)));
-
-        $timestamp = !empty($dateutcStr) ? strtotime($dateutcStr . " UTC") : time();
+        $timestamp = (isset($daten['dateutc']) && $daten['dateutc'] !== '')
+            ? strtotime($daten['dateutc'] . " UTC")
+            : time();
         if (!$timestamp) {
             $timestamp = time();
         }
-        $datum     = gmdate("YmdHi", $timestamp);
-        $et_hourly = calculateET_Advanced($tempC, $solarradiation, $vpd, $windspeed);
+        $datum    = gmdate("YmdHi", $timestamp);
+        $utcstamp = $timestamp;
+
+        $tempC    = (isset($daten['tempf']) && $daten['tempf'] !== '') ? round(((float)$daten['tempf'] - 32) * 5 / 9, 1) : 0.0;
+        $humidity = (isset($daten['humidity']) && $daten['humidity'] !== '') ? round((float)$daten['humidity'], 1) : 0.0;
+
+        $rhFactor = $humidity <= 0 ? 0.01 : ($humidity > 100 ? 100 : $humidity);
+        $a = 17.62;
+        $b = 243.12;
+        $gamma = log($rhFactor / 100.0) + ($a * $tempC) / ($b + $tempC);
+        $dewpoint = round(($b * $gamma) / ($a - $gamma), 1);
+
+        $windspeed = (isset($daten['windspeedmph']) && $daten['windspeedmph'] !== '') ? round((float)$daten['windspeedmph'] * 0.44704, 1) : 0.0;
+        $windgust  = (isset($daten['windgustmph']) && $daten['windgustmph'] !== '') ? round((float)$daten['windgustmph'] * 0.44704, 1) : 0.0;
+        $winddir   = (isset($daten['winddir']) && $daten['winddir'] !== '') ? (int)round((float)$daten['winddir']) : 0;
+        $press     = (isset($daten['baromrelin']) && $daten['baromrelin'] !== '') ? round((float)$daten['baromrelin'] * 33.8639, 2) : 0.0;
+
+        $rainrate_mm = (isset($daten['rainratein']) && $daten['rainratein'] !== '') ? round((float)$daten['rainratein'] * 25.4, 2) : 0.0;
+        $rainh_mm    = (isset($daten['hourlyrainin']) && $daten['hourlyrainin'] !== '') ? round((float)$daten['hourlyrainin'] * 25.4, 2) : 0.0;
+        $raind_mm    = (isset($daten['dailyrainin']) && $daten['dailyrainin'] !== '') ? round((float)$daten['dailyrainin'] * 25.4, 2) : 0.0;
+
+        $solarradiation = (isset($daten['solarradiation']) && $daten['solarradiation'] !== '') ? round((float)$daten['solarradiation'], 1) : 0.0;
+        $uv             = (isset($daten['uv']) && $daten['uv'] !== '') ? (int)round((float)$daten['uv']) : 0;
+        $vpd            = (isset($daten['vpd']) && $daten['vpd'] !== '') ? (float)$daten['vpd'] : 0.0;
+
+        $cloudbase = round(($tempC - $dewpoint) * 125);
+        if ($cloudbase < 0) {
+            $cloudbase = 0;
+        }
+
+        $appTemp = ($windspeed < 0.1)
+            ? $tempC
+            : round(13.12 + 0.6215 * $tempC - 11.37 * pow($windspeed, 0.16) + 0.3965 * $tempC * pow($windspeed, 0.16), 1);
+
+        $windchill = ($tempC > 10 || $windspeed < 1.3)
+            ? $tempC
+            : round(13.12 + 0.6215 * $tempC - 11.37 * pow($windspeed, 0.16) + 0.3965 * $tempC * pow($windspeed, 0.16), 1);
+
+        $e = 6.11 * exp(5417.7530 * ((1 / 273.16) - (1 / ($dewpoint + 273.15))));
+        $humidex = round($tempC + 0.5555 * ($e - 10.0), 1);
+
+        if ($tempC < 27 || $humidity < 40) {
+            $heatindex = $tempC;
+        } else {
+            $c1 = -8.78469475556; $c2 = 1.61139411;    $c3 = 2.33854883889;
+            $c4 = -0.14611605;  $c5 = -0.012308094; $c6 = -0.0164248277778;
+            $c7 = 0.002211732;  $c8 = 0.00072546;   $c9 = -0.000003582;
+            $heatindex = round(
+                $c1
+                + $c2 * $tempC
+                + $c3 * $humidity
+                + $c4 * $tempC * $humidity
+                + $c5 * $tempC * $tempC
+                + $c6 * $humidity * $humidity
+                + $c7 * $tempC * $tempC * $humidity
+                + $c8 * $tempC * $humidity * $humidity
+                + $c9 * $tempC * $tempC * $humidity * $humidity,
+                1
+            );
+        }
+
+        $leafwetness = (isset($daten['leafwetness_ch1']) && $daten['leafwetness_ch1'] !== '')
+            ? (int)$daten['leafwetness_ch1']
+            : 0;
+
+        $soilmoisture1 = (isset($daten['soilmoisture1']) && $daten['soilmoisture1'] !== '') ? (float)$daten['soilmoisture1'] : 0.0;
+        $soilmoisture_cb = round(10000 * exp(-0.2 * $soilmoisture1), 1);
+        if ($soilmoisture_cb < 0)   $soilmoisture_cb = 0.0;
+        if ($soilmoisture_cb > 200) $soilmoisture_cb = 200.0;
+
+        $soiltemp1 = (isset($daten['tf_ch1']) && $daten['tf_ch1'] !== '')
+            ? round((((float)$daten['tf_ch1'] - 32) * 5 / 9), 1)
+            : 0.0;
+
+        $hour = (int)date('H');
+        if ($hour < 5 || $hour > 20) {
+            $sun_factor = 0.05;
+        } elseif ($hour >= 11 && $hour <= 15) {
+            $sun_factor = 1.0;
+        } else {
+            $sun_factor = 0.5;
+        }
+        $et_hourly = round(max(0, $sun_factor * ((0.0005 * $solarradiation) + (0.0003 * $vpd * $windspeed))), 3);
 
         $postData = [
             'stationid'    => $server['station_id'] ?? '',
@@ -253,11 +298,12 @@ foreach ($forward_servers as $server) {
             'lat'          => $server['latitude'] ?? '',
             'alt'          => $server['altitude'] ?? '',
             'datum'        => $datum,
-            'utcstamp'     => $timestamp,
+            'utcstamp'     => $utcstamp,
             't2m'          => $tempC,
             'dew2m'        => $dewpoint,
             'appTemp'      => $appTemp,
-            'wchill'       => ($tempC > 10 || $windspeed < 1.3) ? $tempC : $appTemp,
+            'wchill'       => $windchill,
+            'heat'         => $heatindex,
             'humidex'      => $humidex,
             'cloudbase'    => $cloudbase,
             'windspeed'    => $windspeed,
@@ -271,23 +317,20 @@ foreach ($forward_servers as $server) {
             'radi'         => $solarradiation,
             'uvi'          => $uv,
             'vpd'          => $vpd,
+            'leafwetness'  => $leafwetness,
             'et'           => $et_hourly,
+            'soiltemp'     => $soiltemp1,
+            't005m'        => $soiltemp1,
             'soilmoisture' => $soilmoisture_cb
         ];
-
-        if (isset($daten['leafwetness_ch1']) && $daten['leafwetness_ch1'] !== '') {
-            $postData['leafwetness'] = (int)round((float)$daten['leafwetness_ch1']);
-        }
-        if (isset($daten['tf_ch1']) && $daten['tf_ch1'] !== '') {
-            $soiltemp1 = round(((float)$daten['tf_ch1'] - 32) * 5 / 9, 1);
-            $postData['soiltemp'] = $soiltemp1;
-            $postData['t005m'] = $soiltemp1;
-        }
 
         curl_setopt($ch, CURLOPT_URL, $server['url']);
         curl_setopt($ch, CURLOPT_POST, true);
         curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query($postData));
-        curl_setopt($ch, CURLOPT_USERAGENT, 'GW1100A ZEWN ecowitt.zewn.org');
+        curl_setopt($ch, CURLOPT_USERAGENT, 'ZEWN-MeteoService-PHP');
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
+        curl_setopt($ch, CURLOPT_IPRESOLVE, CURL_IPRESOLVE_V4);
     }
 
     elseif ($type === 'meteo_be' || $type === 'metoffice') {
